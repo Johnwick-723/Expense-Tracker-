@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .welcome {
+            font-size: 28px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-container {
+            width: 250px;
+            height: 250px;
+            position: relative;
+        }
+
+        .total-amount {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .total-label {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .total-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 5px;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-percentage {
+            font-size: 12px;
+            color: #4CAF50;
+            margin-top: 5px;
+        }
+
+        .transactions-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transaction-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .transaction-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .transaction-details h4 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .transaction-details p {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .transaction-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #5568d3;
+        }
+
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .welcome {
+                font-size: 22px;
+            }
+
+            .chart-container {
+                width: 200px;
+                height: 200px;
+            }
+
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="welcome">Hello, Loga priya G☺️❤️</div>
+            <div class="subtitle">Welcome back to your expense tracker</div>
+        </div>
+
+        <div class="dashboard">
+            <div class="chart-section">
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+                <div class="total-amount">
+                    <div class="total-label">Total Expenses</div>
+                    <div class="total-value" id="totalAmount">$0.00</div>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-label">Daily Expenses</div>
+                    <div class="stat-value" id="dailyTotal">$0.00</div>
+                    <div class="stat-percentage">Today's spending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Weekly Expenses</div>
+                    <div class="stat-value" id="weeklyTotal">$0.00</div>
+                    <div class="stat-percentage">Last 7 days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Yearly Expenses</div>
+                    <div class="stat-value" id="yearlyTotal">$0.00</div>
+                    <div class="stat-percentage">This year</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="transactions-section">
+            <div class="section-header">
+                <div class="section-title">Recent Transactions</div>
+                <button class="add-btn" onclick="openModal()">+ Add Expense</button>
+            </div>
+            <div class="transaction-list" id="transactionList"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">Add New Expense</div>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label>Expense Name</label>
+                    <input type="text" id="expenseName" placeholder="e.g., Groceries" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="expenseAmount" placeholder="0.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="expenseCategory" required>
+                        <option value="Food">🍔 Food</option>
+                        <option value="Transport">🚗 Transport</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Bills">💡 Bills</option>
+                        <option value="Health">🏥 Health</option>
+                        <option value="Other">📦 Other</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const categoryColors = {
+            'Food': '#FF6384',
+            'Transport': '#36A2EB',
+            'Shopping': '#FFCE56',
+            'Entertainment': '#4BC0C0',
+            'Bills': '#9966FF',
+            'Health': '#FF9F40',
+            'Other': '#C9CBCF'
+        };
+
+        const categoryIcons = {
+            'Food': '🍔',
+            'Transport': '🚗',
+            'Shopping': '🛍️',
+            'Entertainment': '🎬',
+            'Bills': '💡',
+            'Health': '🏥',
+            'Other': '📦'
+        };
+
+        let expenses = [
+            { name: 'Grocery Shopping', amount: 85.50, category: 'Food', date: new Date() },
+            { name: 'Uber Ride', amount: 25.00, category: 'Transport', date: new Date(Date.now() - 86400000) },
+            { name: 'Movie Tickets', amount: 30.00, category: 'Entertainment', date: new Date(Date.now() - 172800000) },
+            { name: 'Electricity Bill', amount: 120.00, category: 'Bills', date: new Date(Date.now() - 259200000) },
+            { name: 'New Shoes', amount: 75.00, category: 'Shopping', date: new Date(Date.now() - 345600000) }
+        ];
+
+        let chart;
+
+        function initChart() {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            const categoryTotals = calculateCategoryTotals();
+            
+            chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categoryTotals),
+                    datasets: [{
+                        data: Object.values(categoryTotals),
+                        backgroundColor: Object.keys(categoryTotals).map(cat => categoryColors[cat]),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function calculateCategoryTotals() {
+            const totals = {};
+            expenses.forEach(exp => {
+                totals[exp.category] = (totals[exp.category] || 0) + exp.amount;
+            });
+            return totals;
+        }
+
+        function updateChart() {
+            const categoryTotals = calculateCategoryTotals();
+            chart.data.labels = Object.keys(categoryTotals);
+            chart.data.datasets[0].data = Object.values(categoryTotals);
+            chart.data.datasets[0].backgroundColor = Object.keys(categoryTotals).map(cat => categoryColors[cat]);
+            chart.update();
+        }
+
+        function calculateTotals() {
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const yearStart = new Date(now.getFullYear(), 0, 1);
+
+            let daily = 0, weekly = 0, yearly = 0, total = 0;
+
+            expenses.forEach(exp => {
+                const expDate = new Date(exp.date);
+                total += exp.amount;
+                
+                if (expDate >= todayStart) daily += exp.amount;
+                if (expDate >= weekStart) weekly += exp.amount;
+                if (expDate >= yearStart) yearly += exp.amount;
+            });
+
+            document.getElementById('totalAmount').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('dailyTotal').textContent = `$${daily.toFixed(2)}`;
+            document.getElementById('weeklyTotal').textContent = `$${weekly.toFixed(2)}`;
+            document.getElementById('yearlyTotal').textContent = `$${yearly.toFixed(2)}`;
+        }
+
+        function displayTransactions() {
+            const list = document.getElementById('transactionList');
+            list.innerHTML = '';
+
+            expenses.slice().reverse().forEach((exp, index) => {
+                const item = document.createElement('div');
+                item.className = 'transaction-item';
+                
+                const date = new Date(exp.date);
+                const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+                item.innerHTML = `
+                    <div class="transaction-info">
+                        <div class="transaction-icon" style="background: ${categoryColors[exp.category]}20; color: ${categoryColors[exp.category]}">
+                            ${categoryIcons[exp.category]}
+                        </div>
+                        <div class="transaction-details">
+                            <h4>${exp.name}</h4>
+                            <p>${exp.category} • ${dateStr}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">$${exp.amount.toFixed(2)}</div>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function openModal() {
+            document.getElementById('expenseModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('expenseModal').classList.remove('active');
+            document.getElementById('expenseForm').reset();
+        }
+
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('expenseName').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const category = document.getElementById('expenseCategory').value;
+
+            expenses.push({
+                name: name,
+                amount: amount,
+                category: category,
+                date: new Date()
+            });
+
+            updateChart();
+            calculateTotals();
+            displayTransactions();
+            closeModal();
+        });
+
+        document.getElementById('expenseModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        initChart();
+        calculateTotals();
+        displayTransactions();
+    </script>
+</body>
+</html>
